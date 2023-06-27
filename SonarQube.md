@@ -493,72 +493,97 @@ Create a new directory for project testing and switch to it.
 ```
 mkdir ~/sonar-example-test && cd ~/sonar-example-test
 ```
-Download the example project.
 
-$ wget https://github.com/SonarSource/sonar-scanning-examples/archive/master.zip
-Extract the project files.
+##Download the example project.
 
-$ unzip master.zip
-Switch to the example project directory.
+```
+{
+wget https://github.com/SonarSource/sonar-scanning-examples/archive/master.zip
+unzip master.zip
+cd sonar-scanning-examples-master/sonarqube-scanner
+}
+```
 
-$ cd sonar-scanning-examples-master/sonarqube-scanner
-Run the scanner on the code. Pass the token you created before.
+```
+sonar-scanner -D sonar.login=<YourLoginToken>
+```
 
-$ sonar-scanner -D sonar.login=<YourLoginToken>
 You get the following output after the scan is complete.
 
+```
 INFO: Analysis total time: 20.621 s
-
 INFO: ------------------------------------------------------------------------
-
 INFO: EXECUTION SUCCESS
-
 INFO: ------------------------------------------------------------------------
-
 INFO: Total time: 39.678s
-
 INFO: Final Memory: 27M/94M
-
 INFO: ------------------------------------------------------------------------
+```
+
 Visit the SonarQube dashboard to view the project report.
 
-SonarQube Project Report Detail
 
-15. Scan Your Code
+## SonarQube Project Report Detail
+
+## Scan Your Code
+
 Transfer the project to your server.
-
 Switch to your project's root directory.
 
-$ cd ~/myproject
+```
+cd ~/myproject
+```
+
 Create and open the SonarQube configuration file.
 
-$ nano sonar-project.properties
+```
+nano sonar-project.properties
+```
+
 Define a project key for your project. The chosen key should be unique for your SonarQube instance.
 
-# Unique ID for the project
+## Unique ID for the project
 
+```
 sonar.projectKey=MyProject:Key1
+```
+
 Enter the project name and version to show up in the SonarQube dashboard.
 
+```
 sonar.projectName=First Project
-
 sonar.projectVersion=1.0
-
 sonar.projectDescription=My First Project
+```
+
 Enter the location of the project files. The location is relative to the directory in which the configuration file is present.
 
+```
 sonar.sources=src
+```
+
 Enter the location of the files you don't want to scan.
 
+```
 sonar.tests=tests
+```
+
 Set the level of logs produced by the scanner. You can skip the property if you want to use the default INFO log level.
 
+```
 sonar.log.level=DEBUG
+```
+
 If you are hosting the project on your server, paste the following line to disable checking for a Source Code Management (SCM) provider.
 
+```
 sonar.scm.disabled=true
+```
+
 Save the file by pressing CTRL+X, then Y.
 
-Run the code scanner by passing your login token.
+## Run the code scanner by passing your login token.
 
-$ sonar-scanner -D sonar.login=<YourLoginToken>
+```
+sonar-scanner -D sonar.login=<YourLoginToken>
+```
