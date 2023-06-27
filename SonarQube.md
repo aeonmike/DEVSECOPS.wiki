@@ -423,54 +423,76 @@ Paste your secret key into it. Save the file by pressing CTRL+X, then Y.
 
 Restrict the secret file to the sonarqube user.
 
-$ sudo chown sonarqube:sonarqube /opt/sonarqube/conf/sonar-secret.txt
-Restart the SonarQube server.
+```
+sudo chown sonarqube:sonarqube /opt/sonarqube/conf/sonar-secret.txt
+```
 
-$ sudo systemctl restart sonarqube
-Visit the Administration >> Configuration >> Encryption section again and fill in your database password. Press the Encrypt button to generate the encrypted password.
+## Restart the SonarQube server.
 
-SonarQube Encrypt Properties Page
+```
+sudo systemctl restart sonarqube
+```
 
-Replace the actual password in the sonar.properties file with the encrypted version, and restart the server. Repeat the process with any other property you want to encrypt.
+1. Visit the Administration >> Configuration >> Encryption section again and fill in your database password. Press the Encrypt button to generate the encrypted password.
 
-13. Install SonarQube's Code Scanner
+1. SonarQube Encrypt Properties Page
+
+1. Replace the actual password in the sonar.properties file with the encrypted version, and restart the server. Repeat the process with any other property you want to encrypt.
+
+
+# Install SonarQube's Code Scanner
+
 SonarQube provides various scanners depending on the programming language. Install the [Command line version of the Sonarscanner](https://docs.sonarqube.org/latest/analysis/scan/sonarscanner/).
 
-Download the scanner.
+## Download the scanner.
 
-$ wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.7.0.2747-linux.zip
-Extract the archive.
+```
+{
+wget https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.7.0.2747-linux.zip
+sudo unzip sonar-scanner-cli-4.7.0.2747-linux.zip
+sudo mv sonar-scanner-4.7.0.2747-linux /opt/sonarscanner
+cd /opt/sonarscanner
+}
+```
 
-$ sudo unzip sonar-scanner-cli-4.7.0.2747-linux.zip
-Move the directory to /opt/sonarscanner.
+```
+sudo nano conf/sonar-scanner.properties
 
-$ sudo mv sonar-scanner-4.7.0.2747-linux /opt/sonarscanner
-Switch to the directory.
-
-$ cd /opt/sonarscanner
-Open the sonar-scanner.properties file for editing.
-
-$ sudo nano conf/sonar-scanner.properties
 Find the following line and un-comment it.
 
+```
 #sonar.host.url=http://localhost:9000
+```
+
 Change its value and replace it with the server URL.
 
-sonar.host.url=https://sonarqube.example.com
+```
+sonar.host.url=https://sonarqube.devsecops-academe.com
+```
+
 Save the file by pressing CTRL+X, then Y.
 
-Make the scanner binary file executable.
+## Make the scanner binary file executable.
 
-$ sudo chmod +x bin/sonar-scanner
-Create a symbolic link to the binary to make it accessible from anywhere.
+```
+sudo chmod +x bin/sonar-scanner
+```
 
-$ sudo ln -s /opt/sonarscanner/bin/sonar-scanner /usr/local/bin/sonar-scanner
-14. Scan SonarQube Example Projects
+## Create a symbolic link to the binary to make it accessible from anywhere.
+
+```
+sudo ln -s /opt/sonarscanner/bin/sonar-scanner /usr/local/bin/sonar-scanner
+```
+
+## Scan SonarQube Example Projects
+
 You can test the scanner by running it on [SonarQube example projects](https://github.com/SonarSource/sonar-scanning-examples).
 
 Create a new directory for project testing and switch to it.
 
-$ mkdir ~/sonar-example-test && cd ~/sonar-example-test
+```
+mkdir ~/sonar-example-test && cd ~/sonar-example-test
+```
 Download the example project.
 
 $ wget https://github.com/SonarSource/sonar-scanning-examples/archive/master.zip
