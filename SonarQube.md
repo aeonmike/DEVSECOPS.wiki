@@ -228,207 +228,197 @@ sudo systemctl start sonarqube
 ```
 Check the status of the service.
 
-$ sudo systemctl status sonarqube
+```
+sudo systemctl status sonarqube
+```
+
 Enable the service to start automatically at boot.
 
-$ sudo systemctl enable sonarqube
-Verify if the Sonarqube server is functioning properly.
+```
+sudo systemctl enable sonarqube
+```
 
-$ curl http://127.0.0.1:9000
+## Verify if the Sonarqube server is functioning properly.
+
+```
+curl http://127.0.0.1:9000
+```
+
 Look for the following text in the HTML response.
 
+```
 <script>
-
     window.baseUrl = '';
-
     window.serverStatus = 'UP';
-
     window.instance = 'SonarQube';
-
     window.official = true;
-
 </script>
+```
+
 This confirms everything is working fine.
 
-9. Install Nginx
+## Install Nginx
+
 Install dependencies required to install Nginx.
 
-$ sudo apt install curl gnupg2 ca-certificates lsb-release ubuntu-keyring -y
-Import Nginx's GPG signing key.
-
-$ curl https://nginx.org/keys/nginx_signing.key | gpg --dearmor \
-
+```
+{
+sudo apt install curl gnupg2 ca-certificates lsb-release ubuntu-keyring -y
+curl https://nginx.org/keys/nginx_signing.key | gpg --dearmor \
 | sudo tee /usr/share/keyrings/nginx-archive-keyring.gpg >/dev/null
-Add a repository for Nginx's stable version.
-
-$ echo "deb [signed-by=/usr/share/keyrings/nginx-archive-keyring.gpg arch=amd64] \
-
+echo "deb [signed-by=/usr/share/keyrings/nginx-archive-keyring.gpg arch=amd64] \
 http://nginx.org/packages/ubuntu `lsb_release -cs` nginx" \
-
 | sudo tee /etc/apt/sources.list.d/nginx.list
-Update the system repository list.
+sudo apt update -y
+sudo apt install nginx -y
+sudo systemctl start nginx
+sudo systemctl enable nginx
+}
+```
 
-$ sudo apt update
-Install Nginx.
+## Install SSL
 
-$ sudo apt install nginx
-Start the Nginx server.
-
-$ sudo systemctl start nginx
-10. Install SSL
 Issue the following commands to ensure that you have the latest version of snapd required to install Certbot.
 
-$ sudo snap install core
+```
+{
+sudo snap install core
+sudo snap refresh core
+sudo snap install --classic certbot
+}
+```
 
-$ sudo snap refresh core
-Install Certbot.
+## Create a symlink for Certbot to the /usr/bin directory.
 
-$ sudo snap install --classic certbot
-Create a symlink for Certbot to the /usr/bin directory.
+Change email and domain name according to your infra requirements
 
-$ sudo ln -s /snap/bin/certbot /usr/bin/certbot
-Issue the SSL Certificate.
+```
+{
+sudo ln -s /snap/bin/certbot /usr/bin/certbot
+sudo certbot certonly --nginx --agree-tos --no-eff-email --staple-ocsp --preferred-challenges http -m mike.cabalin@gmail.com-d sonarqube.devsecops-academe.com
+sudo openssl dhparam -dsaparam -out /etc/ssl/certs/dhparam.pem 4096
+sudo certbot renew --dry-run
+}
+```
 
-$ sudo certbot certonly --nginx --agree-tos --no-eff-email --staple-ocsp --preferred-challenges http -m name@example.com -d sonarqube.example.com
-Generate a Diffie-Hellman group certificate.
+##  Configure Nginx
 
-$ sudo openssl dhparam -dsaparam -out /etc/ssl/certs/dhparam.pem 4096
-Do a dry run of the SSL renewal process to ensure it works.
-
-$ sudo certbot renew --dry-run
-11. Configure Nginx
 Open the file nginx.conf for editing.
 
-$ sudo nano /etc/nginx/nginx.conf
+```
+sudo nano /etc/nginx/nginx.conf
+```
+
 Find the line include /etc/nginx/conf.d/*.conf; and paste the following code below it.
 
+```
 server_names_hash_bucket_size  64;
+```
+
 Save the file by pressing CTRL+X, then Y.
 
-Create the Sonar configuration file for Nginx and open it for editing.
 
-$ sudo nano /etc/nginx/conf.d/sonar.conf
+## Create the Sonar configuration file for Nginx and open it for editing.
+
+```
+sudo nano /etc/nginx/conf.d/sonar.conf
+```
+
 Paste the following code in it.
 
+```
 # Redirect HTTP to HTTPS
-
 server {
 
     listen 80 default_server;
-
-    server_name sonarqube.example.com;
-
+    server_name sonarqube.devsecops-academe.com;
     return 301 https://$server_name$request_uri;
-
 }
 
-
-
 server {
-
     listen 443 ssl http2;
-
-    server_name sonarqube.example.com;
-
-
-
+    server_name sonarqube.devsecops-academe.com;
     http2_push_preload on; # Enable HTTP/2 Server Push
-
-
-
-    ssl_certificate /etc/letsencrypt/live/sonarqube.example.com/fullchain.pem;
-
-    ssl_certificate_key /etc/letsencrypt/live/sonarqube.example.com/privkey.pem;
-
-    ssl_trusted_certificate /etc/letsencrypt/live/sonarqube.example.com/chain.pem;
-
+    ssl_certificate /etc/letsencrypt/live/sonarqube.devsecops-academe.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/sonarqube.devsecops-academe.com/privkey.pem;
+    ssl_trusted_certificate /etc/letsencrypt/live/sonarqube.devsecops-academe.com/chain.pem;
     ssl_session_timeout 1d;
-
     ssl_protocols TLSv1.2 TLSv1.3;
-
-
-
     ssl_ciphers 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384';
-
     ssl_prefer_server_ciphers on;
-
     ssl_session_cache shared:SSL:50m;
-
     ssl_stapling on;
-
     ssl_stapling_verify on;
-
     ssl_dhparam /etc/ssl/certs/dhparam.pem;
-
-
-
     access_log /var/log/nginx/sonarqube.access.log main;
-
     error_log  /var/log/nginx/sonarqube.error.log;
 
-
-
     location / {
-
         proxy_set_header Connection "";
-
         proxy_set_header Host $http_host;
-
         proxy_set_header X-Real-IP $remote_addr;
-
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-
         proxy_set_header X-Forwarded-Proto $scheme;
-
         proxy_http_version 1.1;
-
         proxy_pass http://127.0.0.1:9000;
-
     }
 
 }
+```
+
 Save the file by pressing CTRL+X, then Y.
 
-Verify Nginx configuration syntax.
+## Verify Nginx configuration syntax.
 
-$ sudo nginx -t
-Restart the Nginx service.
+```
+sudo nginx -t
+```
 
-$ sudo systemctl restart nginx
-12. Secure SonarQube
-Visit the URL https://sonarqube.example.com and log in using the username and password admin.
+## Restart the Nginx service.
+
+```
+sudo systemctl restart nginx
+```
+
+## Secure SonarQube
+
+Visit the URL https://sonarqube.devsecops-academe.com and log in using the username and password admin.
 
 Change your password on the next page.
-
 Click the Administration tab, select Security from the list, and click the Users drop-down option.
 
-SonarQube Users Menu
+## SonarQube Users Menu
 
 To improve security, create another user to use for scanning code by clicking the Create User button.
 
-SonarQube Create User Popup
+## SonarQube Create User Popup
 
-Click the button in the Tokens column against the newly created user.
+* Click the button in the Tokens column against the newly created user.
+* Click the Update Tokens button, enter the token name, and click the Generate button to create a new token for the user. Copy and save the token.
+* SonarQube User Token Dialog
+* SonarQube comes with the ability to encrypt settings and passwords. Visit Administration >> Configuration >> Encryption and click the Generate Secret Key button to generate a unique secret key. Copy the saved key to use later.
 
-Click the Update Tokens button, enter the token name, and click the Generate button to create a new token for the user. Copy and save the token.
-
-SonarQube User Token Dialog
-
-SonarQube comes with the ability to encrypt settings and passwords. Visit Administration >> Configuration >> Encryption and click the Generate Secret Key button to generate a unique secret key. Copy the saved key to use later.
-
-SonarQube Secret Key Page
+## SonarQube Secret Key Page
 
 Open the Sonar configuration file for editing.
 
-$ sudo /opt/sonarqube/conf/sonar.properties
+```
+sudo /opt/sonarqube/conf/sonar.properties
+```
+
 Enter the following line at the end of the file.
 
+```
 sonar.secretKeyPath=/opt/sonarqube/conf/sonar-secret.txt
+```
+
 Save the file by pressing CTRL+X, then Y.
 
-Create the Sonar secret key file and open it for editing.
+## Create the Sonar secret key file and open it for editing.
 
-$ sudo nano /opt/sonarqube/conf/sonar-secret.txt
+```
+sudo nano /opt/sonarqube/conf/sonar-secret.txt
+```
 Paste your secret key into it. Save the file by pressing CTRL+X, then Y.
 
 Restrict the secret file to the sonarqube user.
