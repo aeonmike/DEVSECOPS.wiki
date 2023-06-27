@@ -52,10 +52,14 @@ sudo apt install postgresql postgresql-contrib -y
 ```
 sudo systemctl status postgresql
 ```
-4. Configure PostgreSQL
+
+## Configure PostgreSQL
+
 Log in to the PostgreSQL shell.
 
-$ sudo -u postgres psql
+```
+sudo -u postgres psql
+```
 Create the sonaruser role.
 
 postgres=# CREATE ROLE sonaruser WITH LOGIN ENCRYPTED PASSWORD 'your_password';
