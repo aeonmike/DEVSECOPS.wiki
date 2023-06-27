@@ -193,6 +193,7 @@ reboot
 
 Create the systemd service file for Sonar and open it for editing.
 
+```
 echo << /etc/systemd/system/sonarqube.service>> EOF
 
 [Unit]
