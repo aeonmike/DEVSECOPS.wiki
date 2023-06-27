@@ -512,6 +512,7 @@ sonar-scanner -D sonar.login=<YourLoginToken>
 You get the following output after the scan is complete.
 
 ```
+
 INFO: Analysis total time: 20.621 s
 INFO: ------------------------------------------------------------------------
 INFO: EXECUTION SUCCESS
@@ -519,6 +520,7 @@ INFO: ------------------------------------------------------------------------
 INFO: Total time: 39.678s
 INFO: Final Memory: 27M/94M
 INFO: ------------------------------------------------------------------------
+
 ```
 
 Visit the SonarQube dashboard to view the project report.
