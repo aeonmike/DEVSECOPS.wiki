@@ -458,6 +458,7 @@ cd /opt/sonarscanner
 
 ```
 sudo nano conf/sonar-scanner.properties
+```
 
 Find the following line and un-comment it.
 
